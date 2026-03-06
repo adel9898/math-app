@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رياضيات | الثانوي التأهيلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d47;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --purple: #8b5cf6;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob-1 { width: 400px; height: 400px; background: rgba(59,130,246,0.08); top: -100px; right: -100px; }
+  .blob-2 { width: 300px; height: 300px; background: rgba(139,92,246,0.06); bottom: 100px; left: -100px; }
+
+  /* Screens */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ===== HOME ===== */
+  .home-header {
+    padding: 48px 24px 32px;
+    text-align: center;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 50px;
+    padding: 8px 20px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: var(--accent2);
+    letter-spacing: 1px;
+  }
+
+  .logo-badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .home-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(28px, 7vw, 42px);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e2e8f0 0%, #93c5fd 50%, #67e8f9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .home-subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+
+  /* Level cards */
+  .levels-grid {
+    padding: 0 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .level-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .level-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 20px;
+  }
+
+  .level-card:active { transform: scale(0.98); }
+
+  .level-card.tronc::before { background: linear-gradient(135deg, rgba(59,130,246,0.08), transparent); }
+  .level-card.bac1::before { background: linear-gradient(135deg, rgba(16,185,129,0.08), transparent); }
+  .level-card.bac2::before { background: linear-gradient(135deg, rgba(245,158,11,0.08), transparent); }
+
+  .level-card:hover::before { opacity: 1; }
+  .level-card:hover { border-color: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+  .level-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .level-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+
+  .tronc .level-icon { background: rgba(59,130,246,0.15); }
+  .bac1 .level-icon { background: rgba(16,185,129,0.15); }
+  .bac2 .level-icon { background: rgba(245,158,11,0.15); }
+
+  .level-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 50px;
+    letter-spacing: 0.5px;
+  }
+
+  .tronc .level-badge { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .bac1 .level-badge { background: rgba(16,185,129,0.15); color: #34d399; }
+  .bac2 .level-badge { background: rgba(245,158,11,0.15); color: #fbbf24; }
+
+  .level-name {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .level-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .level-stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .stat-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .tronc .stat-dot { background: #60a5fa; }
+  .bac1 .stat-dot { background: #34d399; }
+  .bac2 .stat-dot { background: #fbbf24; }
+
+  /* ===== LEVEL PAGE ===== */
+  .page-header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .back-btn {
+    width: 40px; height: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .back-btn:hover { background: var(--surface2); }
+
+  .page-title-wrap { flex: 1; }
+
+  .page-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .page-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 20px 20px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  /* Content area */
+  .content-area {
+    padding: 20px;
+  }
+
+  /* Chapter list */
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chapter-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chapter-card:hover { border-color: rgba(255,255,255,0.1); }
+
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .chapter-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: rgba(59,130,246,0.12);
+    border: 1px solid rgba(59,130,246,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #60a5fa;
+    flex-shrink: 0;
+  }
+
+  .chapter-info { flex: 1; }
+
+  .chapter-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .chapter-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .chapter-arrow {
+    color: var(--text-muted);
+    font-size: 16px;
+    transition: transform 0.2s;
+  }
+
+  .chapter-card.open .chapter-arrow { transform: rotate(90deg); }
+
+  .chapter-body {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .chapter-card.open .chapter-body { display: block; }
+
+  .chapter-body-inner {
+    padding: 16px 18px;
+  }
+
+  /* Lesson content */
+  .lesson-content {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text-dim);
+  }
+
+  .lesson-content h4 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 16px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lesson-content h4::before {
+    content: '';
+    display: block;
+    width: 4px; height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .definition-box {
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .definition-box .label {
+    font-weight: 700;
+    color: #60a5fa;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .formula-box {
+    background: rgba(139,92,246,0.08);
+    border: 1px solid rgba(139,92,246,0.2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    color: #c4b5fd;
+    text-align: center;
+    direction: ltr;
+  }
+
+  /* Exercise cards */
+  .exercise-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .ex-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .ex-num {
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.2);
+    color: #fbbf24;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 50px;
+  }
+
+  .ex-level {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-right: auto;
+  }
+
+  .difficulty {
+    display: flex;
+    gap: 3px;
+  }
+
+  .difficulty span {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .difficulty.easy span:nth-child(1) { background: #34d399; }
+  .difficulty.medium span:nth-child(-n+2) { background: #fbbf24; }
+  .difficulty.hard span { background: #f87171; }
+
+  .ex-text {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  .show-answer-btn {
+    width: 100%;
+    padding: 10px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 10px;
+    color: #60a5fa;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .show-answer-btn:hover { background: rgba(59,130,246,0.2); }
+
+  .answer-box {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.15);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: #a7f3d0;
+  }
+
+  .answer-box .ans-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #34d399;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .answer-box.visible { display: block; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .emoji { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 14px; line-height: 1.7; }
+
+  /* Floating bottom nav */
+  .bottom-safe { height: 20px; }
+
+  /* Admin button */
+  .admin-btn {
+    background: rgba(139,92,246,0.1);
+    border: 1px solid rgba(139,92,246,0.2);
+    border-radius: 14px;
+    color: #c4b5fd;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .admin-btn:hover { background: rgba(139,92,246,0.2); }
+
+  /* Login box */
+  .login-box {
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 36px 28px;
+  }
+
+  .pass-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    text-align: center;
+    letter-spacing: 4px;
+    margin-bottom: 4px;
+  }
+
+  .pass-input:focus { border-color: var(--purple); }
+
+  .login-submit-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--purple);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .login-submit-btn:hover { opacity: 0.9; }
+
+  .login-cancel-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  /* Upload box */
+  .upload-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  .form-group { margin-bottom: 14px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .form-select, .form-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+  }
+
+  .form-select:focus, .form-input:focus { border-color: var(--accent); }
+
+  .form-select option { background: var(--surface2); }
+
+  .file-drop {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .file-drop:hover { border-color: var(--accent); background: rgba(59,130,246,0.04); }
+  .file-drop.has-file { border-color: var(--green); background: rgba(16,185,129,0.05); }
+
+  .upload-submit-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+
+  .upload-submit-btn:hover { opacity: 0.9; }
+  .upload-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* PDF card (admin) */
+  .admin-pdf-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .admin-pdf-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: rgba(239,68,68,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .admin-pdf-info { flex: 1; min-width: 0; }
+  .admin-pdf-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-pdf-meta { font-size: 11px; color: var(--text-muted); }
+
+  .delete-btn {
+    width: 32px; height: 32px;
+    background: rgba(239,68,68,0.1);
+    border: none;
+    border-radius: 8px;
+    color: #f87171;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .delete-btn:hover { background: rgba(239,68,68,0.25); }
+
+  /* PDF card (student view) */
+  .pdf-student-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .pdf-student-card:hover { border-color: rgba(255,255,255,0.1); transform: translateY(-1px); }
+
+  .pdf-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: rgba(239,68,68,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .pdf-type-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 50px;
+    margin-top: 4px;
+    display: inline-block;
+  }
+
+  .pdf-type-lesson { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .pdf-type-exercise { background: rgba(245,158,11,0.15); color: #fbbf24; }
+
+  .pdf-open-btn {
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 8px;
+    color: #60a5fa;
+    font-size: 18px;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* PDF viewer */
+  .pdf-viewer-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .pdf-frame {
+    width: 100%;
+    height: calc(100vh - 70px);
+    border: none;
+    background: #fff;
+  }
+
+  .empty-pdf {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-pdf .emoji { font-size: 48px; margin-bottom: 16px; }
+  .empty-pdf p { font-size: 14px; line-height: 1.7; }
+
+  /* Sections in PDF tab */
+  .pdf-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pdf-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .level-card { animation: fadeInUp 0.4s ease both; }
+  .level-card:nth-child(1) { animation-delay: 0.1s; }
+  .level-card:nth-child(2) { animation-delay: 0.2s; }
+  .level-card:nth-child(3) { animation-delay: 0.3s; }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div id="home" class="screen active">
+  <div class="home-header">
+    <div class="logo-badge">
+      <div class="dot"></div>
+      رياضيات الثانوي التأهيلي
+    </div>
+    <div class="home-title">دروس وسلاسل<br>تمارين الرياضيات</div>
+    <div class="home-subtitle">منصتك لتعلم الرياضيات بأسلوب<br>منظم وفعّال</div>
+  </div>
+
+  <div class="levels-grid">
+    <div class="section-label" style="padding: 0 20px;">اختر مستواك الدراسي</div>
+
+    <div class="level-card tronc" onclick="openLevel('tronc')">
+      <div class="level-top">
+        <div class="level-icon">🔬</div>
+        <div class="level-badge">المستوى الأول</div>
+      </div>
+      <div class="level-name">جذع مشترك علمي</div>
+      <div class="level-desc">أساسيات الرياضيات للجذع المشترك العلمي — الأعداد، الدوال، الهندسة</div>
+      <div class="level-stats">
+        <div class="stat"><div class="stat-dot"></div>٥ وحدات</div>
+        <div class="stat"><div class="stat-dot"></div>٢٠+ تمريناً</div>
+        <div class="stat"><div class="stat-dot"></div>دروس مفصّلة</div>
+      </div>
+    </div>
+
+    <div class="level-card bac1" onclick="openLevel('bac1')">
+      <div class="level-top">
+        <div class="level-icon">📐</div>
+        <div class="level-badge">المستوى الثاني</div>
+      </div>
+      <div class="level-name">أولى باكالوريا علوم</div>
+      <div class="level-desc">التعمق في التحليل، الجبر والمثلثات لمستوى أولى باك</div>
+      <div class="level-stats">
+        <div class="stat"><div class="stat-dot"></div>٦ وحدات</div>
+        <div class="stat"><div class="stat-dot"></div>٢٥+ تمريناً</div>
+        <div class="stat"><div class="stat-dot"></div>دروس مفصّلة</div>
+      </div>
+    </div>
+
+    <div class="level-card bac2" onclick="openLevel('bac2')">
+      <div class="level-top">
+        <div class="level-icon">🎓</div>
+        <div class="level-badge">المستوى الثالث</div>
+      </div>
+      <div class="level-name">الثانية باكالوريا</div>
+      <div class="level-desc">التحضير الشامل لامتحان البكالوريا — النهائي والمركّز</div>
+      <div class="level-stats">
+        <div class="stat"><div class="stat-dot"></div>٧ وحدات</div>
+        <div class="stat"><div class="stat-dot"></div>٣٠+ تمريناً</div>
+        <div class="stat"><div class="stat-dot"></div>دروس مفصّلة</div>
+      </div>
+    </div>
+  </div>
+  <div style="padding: 0 20px 32px; text-align:center;">
+    <button class="admin-btn" onclick="openAdminLogin()">🔐 لوحة الأستاذ</button>
+  </div>
+  <div class="bottom-safe"></div>
+</div>
+
+<!-- ===== ADMIN LOGIN ===== -->
+<div id="adminLogin" class="screen">
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div class="login-box">
+      <div style="text-align:center; margin-bottom:28px;">
+        <div style="font-size:48px; margin-bottom:12px;">🔐</div>
+        <div style="font-family:'Tajawal',sans-serif; font-size:22px; font-weight:800; color:var(--text); margin-bottom:6px;">لوحة الأستاذ</div>
+        <div style="font-size:13px; color:var(--text-muted);">أدخل كلمة السر للوصول</div>
+      </div>
+      <input type="password" id="adminPass" class="pass-input" placeholder="كلمة السر..." onkeydown="if(event.key==='Enter')checkAdmin()"/>
+      <div id="passError" style="color:#f87171; font-size:12px; text-align:center; margin-top:8px; display:none;">❌ كلمة السر خاطئة</div>
+      <button class="login-submit-btn" onclick="checkAdmin()">دخول ←</button>
+      <button class="login-cancel-btn" onclick="showScreen('home')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN PANEL ===== -->
+<div id="adminPanel" class="screen">
+  <div class="page-header">
+    <div class="back-btn" onclick="showScreen('home')">←</div>
+    <div class="page-title-wrap">
+      <div class="page-title">لوحة الأستاذ</div>
+      <div class="page-sub">إدارة ملفات PDF</div>
+    </div>
+    <div style="font-size:20px;">👨‍🏫</div>
+  </div>
+
+  <div class="content-area">
+    <!-- Upload form -->
+    <div class="upload-box">
+      <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:16px;">➕ إضافة ملف PDF جديد</div>
+
+      <div class="form-group">
+        <label class="form-label">المستوى الدراسي</label>
+        <select id="pdfLevel" class="form-select">
+          <option value="tronc">جذع مشترك علمي</option>
+          <option value="bac1">أولى باكالوريا علوم</option>
+          <option value="bac2">الثانية باكالوريا</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">نوع الملف</label>
+        <select id="pdfType" class="form-select">
+          <option value="lesson">📖 درس</option>
+          <option value="exercise">✏️ سلسلة تمارين</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">عنوان الملف</label>
+        <input type="text" id="pdfTitle" class="form-input" placeholder="مثال: الدوال العددية - الوحدة 2"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">اختر ملف PDF</label>
+        <div class="file-drop" id="fileDrop" onclick="document.getElementById('pdfFile').click()">
+          <div style="font-size:32px; margin-bottom:8px;">📂</div>
+          <div style="font-size:14px; color:var(--text-dim);">اضغط لاختيار ملف PDF</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="fileDropName">الحجم الأقصى: 10MB</div>
+        </div>
+        <input type="file" id="pdfFile" accept=".pdf" style="display:none" onchange="onFileSelect(this)"/>
+      </div>
+
+      <button class="upload-submit-btn" onclick="uploadPDF()">📤 رفع الملف</button>
+      <div id="uploadMsg" style="margin-top:12px; font-size:13px; text-align:center; display:none;"></div>
+    </div>
+
+    <!-- Uploaded files list -->
+    <div style="margin-top:24px;">
+      <div class="section-label" style="margin-bottom:14px;">الملفات المرفوعة</div>
+      <div id="adminPdfList"></div>
+    </div>
+  </div>
+  <div class="bottom-safe"></div>
+</div>
+
+<!-- ===== LEVEL SCREEN ===== -->
+<div id="levelPage" class="screen">
+  <div class="page-header">
+    <div class="back-btn" onclick="goHome()">←</div>
+    <div class="page-title-wrap">
+      <div class="page-title" id="levelTitle"></div>
+      <div class="page-sub" id="levelSub"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('lessons', this)">📖 الدروس</div>
+    <div class="tab" onclick="switchTab('exercises', this)">✏️ التمارين</div>
+    <div class="tab" onclick="switchTab('pdfs', this)">📄 ملفات PDF</div>
+  </div>
+
+  <div class="content-area">
+    <div id="lessonsContent"></div>
+    <div id="exercisesContent" style="display:none"></div>
+    <div id="pdfsContent" style="display:none"></div>
+  </div>
+
+  <div class="bottom-safe"></div>
+</div>
+
+<!-- ===== PDF VIEWER ===== -->
+<div id="pdfViewer" class="screen">
+  <div class="pdf-viewer-header">
+    <div class="back-btn" id="pdfViewerBack">←</div>
+    <div style="flex:1; font-size:14px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="pdfViewerTitle"></div>
+    <a id="pdfDownloadLink" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);border-radius:8px;color:#60a5fa;font-size:18px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;text-decoration:none;" download>⬇</a>
+  </div>
+  <iframe id="pdfFrame" class="pdf-frame"></iframe>
+</div>
+
+<script>
+// ===== ADMIN PASSWORD =====
+const ADMIN_PASSWORD = 'math2024';
+
+// ===== STORAGE: PDFs stored in memory =====
+let pdfStorage = JSON.parse(localStorage.getItem('mathPDFs') || '[]');
+
+function savePDFs() {
+  try { localStorage.setItem('mathPDFs', JSON.stringify(pdfStorage)); } catch(e) {}
+}
+
+// ===== DATA =====
+const data = {
+  tronc: {
+    title: 'جذع مشترك علمي',
+    sub: '٥ وحدات • ٢٠+ تمريناً',
+    lessons: [
+      {
+        title: 'الأعداد الحقيقية',
+        meta: 'وحدة ١ • التحليل',
+        content: `
+          <h4>تعريف الأعداد الحقيقية</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            مجموعة الأعداد الحقيقية ℝ هي مجموعة تضم: الأعداد الطبيعية ℕ، الأعداد الصحيحة ℤ، الأعداد النسبية ℚ، والأعداد غير النسبية.
+          </div>
+          <h4>القيمة المطلقة</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            القيمة المطلقة للعدد الحقيقي x تُعرَّف بـ |x|، وهي: x إذا كان x ≥ 0، و -x إذا كان x &lt; 0
+          </div>
+          <div class="formula-box">|x| ≥ 0 للجميع x ∈ ℝ</div>
+          <div class="formula-box">|x · y| = |x| · |y|</div>
+          <h4>الجذر التربيعي</h4>
+          <div class="definition-box">
+            <span class="label">📘 خاصية</span>
+            لكل عدد حقيقي موجب x: √(x²) = |x|
+          </div>
+          <div class="formula-box">√(a · b) = √a · √b &nbsp;&nbsp; (a,b ≥ 0)</div>
+        `
+      },
+      {
+        title: 'الدوال العددية',
+        meta: 'وحدة ٢ • التحليل',
+        content: `
+          <h4>مفهوم الدالة</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            دالة من A إلى B هي قاعدة تربط كل عنصر من A بعنصر وحيد من B. نكتب: f: A → B
+          </div>
+          <h4>خصائص الدوال</h4>
+          <div class="definition-box">
+            <span class="label">📗 تعريف - التزايد</span>
+            الدالة f تتزايد على I إذا: لكل x₁, x₂ ∈ I، إذا x₁ &lt; x₂ فإن f(x₁) &lt; f(x₂)
+          </div>
+          <div class="definition-box">
+            <span class="label">📗 تعريف - التناقص</span>
+            الدالة f تتناقص على I إذا: لكل x₁, x₂ ∈ I، إذا x₁ &lt; x₂ فإن f(x₁) &gt; f(x₂)
+          </div>
+          <h4>الدالة المتزنة والفردية</h4>
+          <div class="formula-box">f متزنة ⟺ f(-x) = f(x)</div>
+          <div class="formula-box">f فردية ⟺ f(-x) = -f(x)</div>
+        `
+      },
+      {
+        title: 'حساب المثلثات',
+        meta: 'وحدة ٣ • الهندسة',
+        content: `
+          <h4>الدائرة المثلثية</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            الدائرة المثلثية هي دائرة مركزها الأصل O ونصف قطرها 1 في معلم متعامد ومتجانس.
+          </div>
+          <h4>علاقات مثلثية أساسية</h4>
+          <div class="formula-box">cos²(x) + sin²(x) = 1</div>
+          <div class="formula-box">cos(a+b) = cos(a)cos(b) - sin(a)sin(b)</div>
+          <div class="formula-box">sin(a+b) = sin(a)cos(b) + cos(a)sin(b)</div>
+          <h4>صيغ مضاعفة الزاوية</h4>
+          <div class="formula-box">cos(2a) = cos²(a) - sin²(a) = 1 - 2sin²(a)</div>
+          <div class="formula-box">sin(2a) = 2sin(a)cos(a)</div>
+        `
+      },
+      {
+        title: 'الإحصاء والاحتمالات',
+        meta: 'وحدة ٤ • الإحصاء',
+        content: `
+          <h4>المتوسط والوسيط</h4>
+          <div class="definition-box">
+            <span class="label">📘 المتوسط الحسابي</span>
+            المتوسط = (مجموع القيم) ÷ (عدد القيم)
+          </div>
+          <div class="definition-box">
+            <span class="label">📘 الوسيط</span>
+            الوسيط هو القيمة التي تقسم السلسلة المرتبة إلى قسمين متساويين.
+          </div>
+          <h4>الانحراف المعياري</h4>
+          <div class="formula-box">σ = √(Σ(xᵢ - x̄)² / n)</div>
+        `
+      },
+      {
+        title: 'الهندسة في الفضاء',
+        meta: 'وحدة ٥ • الهندسة',
+        content: `
+          <h4>المستقيمات والمستويات</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            مستويان إما متوازيان أو متقاطعان أو متطابقان.
+          </div>
+          <h4>التوازي والتعامد</h4>
+          <div class="definition-box">
+            <span class="label">📗 خاصية</span>
+            إذا كان مستقيم متعامداً مع مستويين متقاطعين، فهو متعامد مع مستواهما.
+          </div>
+          <div class="formula-box">d(A, P) = |ax₀ + by₀ + cz₀ + d| / √(a²+b²+c²)</div>
+        `
+      }
+    ],
+    exercises: [
+      {
+        title: 'القيمة المطلقة',
+        level: 'سهل',
+        difficulty: 'easy',
+        text: 'حُلّ المعادلة: |2x - 3| = 5',
+        answer: 'لدينا حالتان:\n• الحالة 1: 2x - 3 = 5 ⟹ 2x = 8 ⟹ x = 4\n• الحالة 2: 2x - 3 = -5 ⟹ 2x = -2 ⟹ x = -1\n\nإذن S = {-1 ; 4}'
+      },
+      {
+        title: 'تزايد وتناقص الدوال',
+        level: 'متوسط',
+        difficulty: 'medium',
+        text: 'بيّن أن الدالة f(x) = x² - 4x + 3 تتناقص على (-∞, 2] وتتزايد على [2, +∞)',
+        answer: 'f(x) = x² - 4x + 3 = (x-2)² - 1\nالحد (x-2)² ≥ 0 ويبلغ أدناه 0 عند x = 2\n• إذا x₁ < x₂ ≤ 2: |x₁-2| > |x₂-2| ⟹ (x₁-2)² > (x₂-2)² ⟹ f(x₁) > f(x₂) → تناقص\n• إذا 2 ≤ x₁ < x₂: (x₁-2) < (x₂-2) ⟹ f(x₁) < f(x₂) → تزايد'
+      },
+      {
+        title: 'المعادلات المثلثية',
+        level: 'صعب',
+        difficulty: 'hard',
+        text: 'حُلّ في [0, 2π]: cos(2x) - cos(x) = 0',
+        answer: 'cos(2x) - cos(x) = 0\n⟹ 2cos²(x) - 1 - cos(x) = 0\n⟹ 2cos²(x) - cos(x) - 1 = 0\nنضع t = cos(x):\n2t² - t - 1 = 0 ⟹ (2t + 1)(t - 1) = 0\n• t = 1 ⟹ cos(x) = 1 ⟹ x = 0 أو x = 2π\n• t = -1/2 ⟹ cos(x) = -1/2 ⟹ x = 2π/3 أو x = 4π/3\n\nإذن S = {0 ; 2π/3 ; 4π/3 ; 2π}'
+      }
+    ]
+  },
+  bac1: {
+    title: 'أولى باكالوريا علوم',
+    sub: '٦ وحدات • ٢٥+ تمريناً',
+    lessons: [
+      {
+        title: 'التركيبات والقدرة',
+        meta: 'وحدة ١ • الجبر',
+        content: `
+          <h4>الأس والتركيبات</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            عدد الترتيبات من p عنصراً من n عنصراً: Aⁿₚ = n! / (n-p)!
+          </div>
+          <div class="formula-box">Cⁿₚ = n! / (p! · (n-p)!)</div>
+          <h4>صيغة نيوتن</h4>
+          <div class="formula-box">(a + b)ⁿ = Σ Cⁿₖ · aⁿ⁻ᵏ · bᵏ</div>
+          <div class="definition-box">
+            <span class="label">📗 خاصية مثلث باسكال</span>
+            Cⁿₖ + Cⁿₖ₊₁ = Cⁿ⁺¹ₖ₊₁
+          </div>
+        `
+      },
+      {
+        title: 'الاشتقاق',
+        meta: 'وحدة ٢ • التحليل',
+        content: `
+          <h4>تعريف المشتقة</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            مشتقة الدالة f في النقطة a هي: f'(a) = lim[h→0] (f(a+h) - f(a)) / h إذا وُجد هذا الحد.
+          </div>
+          <h4>مشتقات الدوال الأساسية</h4>
+          <div class="formula-box">(xⁿ)' = n·xⁿ⁻¹</div>
+          <div class="formula-box">(sin x)' = cos x &nbsp;&nbsp; (cos x)' = -sin x</div>
+          <div class="formula-box">(u·v)' = u'v + uv'</div>
+          <div class="formula-box">(u/v)' = (u'v - uv') / v²</div>
+          <div class="formula-box">(f∘g)'(x) = g'(x) · f'(g(x))</div>
+        `
+      },
+      {
+        title: 'الدراسة الكاملة للدوال',
+        meta: 'وحدة ٣ • التحليل',
+        content: `
+          <h4>خطوات الدراسة الكاملة</h4>
+          <div class="definition-box">
+            <span class="label">📘 المنهجية</span>
+            1. مجال التعريف Df<br>
+            2. زوجية / فردية الدالة<br>
+            3. الحدود والاستقامات المقاربة<br>
+            4. المشتقة والإشارة<br>
+            5. جدول التغيرات<br>
+            6. رسم التمثيل البياني
+          </div>
+          <h4>الاستقامة المماسة</h4>
+          <div class="formula-box">y = f'(a)(x - a) + f(a)</div>
+        `
+      },
+      {
+        title: 'التكامل',
+        meta: 'وحدة ٤ • التحليل',
+        content: `
+          <h4>التكامل المحدد</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            التكامل المحدد للدالة f بين a و b هو: ∫ₐᵇ f(x)dx = [F(x)]ₐᵇ = F(b) - F(a)
+          </div>
+          <h4>قواعد التكامل الأساسية</h4>
+          <div class="formula-box">∫xⁿdx = xⁿ⁺¹/(n+1) + C</div>
+          <div class="formula-box">∫sin(x)dx = -cos(x) + C</div>
+          <div class="formula-box">∫cos(x)dx = sin(x) + C</div>
+          <h4>المساحة</h4>
+          <div class="formula-box">A = |∫ₐᵇ f(x)dx|</div>
+        `
+      },
+      {
+        title: 'المتتاليات',
+        meta: 'وحدة ٥ • الجبر',
+        content: `
+          <h4>المتتالية الحسابية</h4>
+          <div class="formula-box">Uₙ = U₀ + n·r</div>
+          <div class="formula-box">Sₙ = (n+1)·(U₀ + Uₙ)/2</div>
+          <h4>المتتالية الهندسية</h4>
+          <div class="formula-box">Uₙ = U₀ · qⁿ</div>
+          <div class="formula-box">Sₙ = U₀ · (1 - qⁿ⁺¹) / (1 - q) &nbsp; (q ≠ 1)</div>
+        `
+      },
+      {
+        title: 'الأعداد المركبة',
+        meta: 'وحدة ٦ • الجبر',
+        content: `
+          <h4>تعريف العدد المركب</h4>
+          <div class="definition-box">
+            <span class="label">📘 تعريف</span>
+            العدد المركب z = a + bi حيث a,b ∈ ℝ و i² = -1<br>
+            a = الجزء الحقيقي &nbsp;&nbsp; b = الجزء التخيلي
+          </div>
+          <h4>الشكل المثلثي</h4>
+          <div class="formula-box">z = r(cos θ + i·sin θ)</div>
+          <div class="formula-box">|z| = √(a² + b²)</div>
+          <h4>صيغة دي موافر</h4>
+          <div class="formula-box">(cos θ + i·sin θ)ⁿ = cos(nθ) + i·sin(nθ)</div>
+        `
+      }
+    ],
+    exercises: [
+      {
+        title: 'صيغة نيوتن',
+        level: 'متوسط',
+        difficulty: 'medium',
+        text: 'طوّر (2x - 1)⁴ باستخدام صيغة نيوتن',
+        answer: '(2x-1)⁴ = Σ C⁴ₖ(2x)⁴⁻ᵏ(-1)ᵏ\n= C⁴₀(2x)⁴ + C⁴₁(2x)³(-1) + C⁴₂(2x)²(-1)² + C⁴₃(2x)(-1)³ + C⁴₄(-1)⁴\n= 16x⁴ - 4·8x³ + 6·4x² - 4·2x + 1\n= 16x⁴ - 32x³ + 24x² - 8x + 1'
+      },
+      {
+        title: 'دراسة دالة',
+        level: 'صعب',
+        difficulty: 'hard',
+        text: 'ادرس الدالة f(x) = x³ - 3x + 2 (مجال التعريف، التزايد والتناقص، النهايات)',
+        answer: 'Df = ℝ\nf\'(x) = 3x² - 3 = 3(x²-1) = 3(x-1)(x+1)\n• f\'(x) > 0 ⟺ x < -1 أو x > 1 → تزايد\n• f\'(x) < 0 ⟺ -1 < x < 1 → تناقص\nجدول التغيرات:\n→ f(-1) = -1-3(-1)+2 = 4 (أعظمي محلي)\n→ f(1) = 1-3+2 = 0 (أصغري محلي)\nlim(x→+∞) f(x) = +∞ \nlim(x→-∞) f(x) = -∞'
+      },
+      {
+        title: 'الأعداد المركبة',
+        level: 'متوسط',
+        difficulty: 'medium',
+        text: 'أحسب (1+i)⁸ باستخدام صيغة دي موافر',
+        answer: '1+i = √2 (cos(π/4) + i·sin(π/4))\n(1+i)⁸ = (√2)⁸ · (cos(8π/4) + i·sin(8π/4))\n= 16 · (cos(2π) + i·sin(2π))\n= 16 · (1 + 0)\n= 16'
+      }
+    ]
+  },
+  bac2: {
+    title: 'الثانية باكالوريا',
+    sub: '٧ وحدات • ٣٠+ تمريناً',
+    lessons: [
+      {
+        title: 'حساب النهايات المتقدم',
+        meta: 'وحدة ١ • التحليل',
+        content: `
+          <h4>النهايات والشكل الغير محدد</h4>
+          <div class="definition-box">
+            <span class="label">📘 أشكال التحرر</span>
+            الأشكال الغير محددة: 0/0 , ∞/∞ , ∞-∞ , 0×∞
+          </div>
+          <h4>نهايات مرجعية</h4>
+          <div class="formula-box">lim[x→0] sin(x)/x = 1</div>
+          <div class="formula-box">lim[x→0] (eˣ-1)/x = 1</div>
+          <div class="formula-box">lim[x→0] ln(1+x)/x = 1</div>
+          <div class="formula-box">lim[x→+∞] xⁿ/eˣ = 0 &nbsp; (كل n)</div>
+          <div class="formula-box">lim[x→+∞] ln(x)/xⁿ = 0 &nbsp; (n > 0)</div>
+        `
+      },
+      {
+        title: 'الدالة الأسية واللوغاريتمية',
+        meta: 'وحدة ٢ • التحليل',
+        content: `
+          <h4>الدالة اللوغاريتمية</h4>
+          <div class="definition-box">
+            <span class="label">📘 خصائص</span>
+            ln(ab) = ln(a) + ln(b)<br>
+            ln(a/b) = ln(a) - ln(b)<br>
+            ln(aⁿ) = n·ln(a)
+          </div>
+          <div class="formula-box">(ln x)' = 1/x &nbsp;&nbsp; x > 0</div>
+          <h4>الدالة الأسية</h4>
+          <div class="formula-box">(eˣ)' = eˣ</div>
+          <div class="formula-box">eˡⁿ⁽ˣ⁾ = x &nbsp;&nbsp; ln(eˣ) = x</div>
+        `
+      },
+      {
+        title: 'المعادلات التفاضلية',
+        meta: 'وحدة ٣ • التحليل',
+        content: `
+          <h4>المعادلات التفاضلية الخطية</h4>
+          <div class="definition-box">
+            <span class="label">📘 معادلة من الدرجة الأولى</span>
+            y' + a·y = b(x) حيث الحل العام = الحل الخاص + الحل المتجانس
+          </div>
+          <div class="formula-box">y' + a·y = 0 ⟹ y = C·e^(-ax)</div>
+          <h4>معادلة من الدرجة الثانية</h4>
+          <div class="formula-box">y'' + py' + qy = 0</div>
+          <div class="definition-box">
+            <span class="label">📘 المعادلة المميزة</span>
+            r² + pr + q = 0<br>
+            • Δ > 0: y = C₁e^(r₁x) + C₂e^(r₂x)<br>
+            • Δ = 0: y = (C₁ + C₂x)e^(rx)<br>
+            • Δ < 0: y = e^(αx)(C₁cos(βx) + C₂sin(βx))
+          </div>
+        `
+      },
+      {
+        title: 'الدوال القابلة للتكامل',
+        meta: 'وحدة ٤ • التحليل',
+        content: `
+          <h4>تقنيات التكامل</h4>
+          <div class="definition-box">
+            <span class="label">📘 التكامل بالتجزيء</span>
+            ∫u·dv = u·v - ∫v·du
+          </div>
+          <div class="definition-box">
+            <span class="label">📘 التكامل بالتغيير</span>
+            وضع t = g(x) ⟹ dt = g'(x)dx
+          </div>
+          <h4>تكاملات شائعة</h4>
+          <div class="formula-box">∫eˣdx = eˣ + C</div>
+          <div class="formula-box">∫ln(x)dx = x·ln(x) - x + C</div>
+          <div class="formula-box">∫1/(1+x²)dx = arctan(x) + C</div>
+        `
+      },
+      {
+        title: 'الاحتمالات المتقدمة',
+        meta: 'وحدة ٥ • الإحصاء',
+        content: `
+          <h4>المتغيرات العشوائية</h4>
+          <div class="definition-box">
+            <span class="label">📘 الأمل الرياضي</span>
+            E(X) = Σ xᵢ · P(X=xᵢ)
+          </div>
+          <div class="formula-box">V(X) = E(X²) - [E(X)]²</div>
+          <div class="formula-box">σ(X) = √V(X)</div>
+          <h4>قانون التوزيع الطبيعي</h4>
+          <div class="definition-box">
+            <span class="label">📘 X ~ N(μ, σ²)</span>
+            المتوسط: μ &nbsp;&nbsp; الانحراف: σ<br>
+            P(μ-σ &lt; X &lt; μ+σ) ≈ 0.683<br>
+            P(μ-2σ &lt; X &lt; μ+2σ) ≈ 0.954
+          </div>
+        `
+      },
+      {
+        title: 'الهندسة التحليلية في الفضاء',
+        meta: 'وحدة ٦ • الهندسة',
+        content: `
+          <h4>المتجهات في الفضاء</h4>
+          <div class="formula-box">||AB|| = √((x₂-x₁)²+(y₂-y₁)²+(z₂-z₁)²)</div>
+          <div class="formula-box">AB⃗ · CD⃗ = x₁x₂ + y₁y₂ + z₁z₂</div>
+          <h4>المستوى</h4>
+          <div class="formula-box">ax + by + cz + d = 0</div>
+          <div class="formula-box">d(M, P) = |ax₀+by₀+cz₀+d| / √(a²+b²+c²)</div>
+        `
+      },
+      {
+        title: 'مراجعة للبكالوريا',
+        meta: 'وحدة ٧ • شاملة',
+        content: `
+          <h4>أهم النقاط للمراجعة</h4>
+          <div class="definition-box">
+            <span class="label">✅ التحليل</span>
+            النهايات، الاشتقاق، التكامل، الدوال المتعالية، المعادلات التفاضلية
+          </div>
+          <div class="definition-box">
+            <span class="label">✅ الجبر</span>
+            الأعداد المركبة، المتتاليات، التركيبات، الاحتمالات
+          </div>
+          <div class="definition-box">
+            <span class="label">✅ الهندسة</span>
+            الهندسة التحليلية في المستوى والفضاء
+          </div>
+          <div class="definition-box">
+            <span class="label">💡 نصيحة</span>
+            راجع دروس الجذع المشترك والأولى باك لأن البكالوريا شاملة!
+          </div>
+        `
+      }
+    ],
+    exercises: [
+      {
+        title: 'النهايات اللوغاريتمية',
+        level: 'متوسط',
+        difficulty: 'medium',
+        text: 'أحسب: lim[x→0⁺] x·ln(x)',
+        answer: 'الشكل الغير محدد: 0 × (-∞)\nنكتب: x·ln(x) = ln(x) / (1/x)\nlim[x→0⁺] ln(x) / (1/x) = -∞/+∞ (شكل ∞/∞)\nنطبق قاعدة لوبيتال:\n= lim (1/x) / (-1/x²) = lim (-x) = 0\n\nإذن lim[x→0⁺] x·ln(x) = 0'
+      },
+      {
+        title: 'المعادلة التفاضلية',
+        level: 'صعب',
+        difficulty: 'hard',
+        text: 'حُلّ المعادلة: y\'\' - 3y\' + 2y = 0 مع y(0)=1 و y\'(0)=3',
+        answer: 'المعادلة المميزة: r² - 3r + 2 = 0\n(r-1)(r-2) = 0 ⟹ r₁=1, r₂=2\nΔ > 0: الحل العام y = C₁eˣ + C₂e²ˣ\nالشروط الأولية:\n• y(0) = C₁ + C₂ = 1\n• y\'(x) = C₁eˣ + 2C₂e²ˣ\n• y\'(0) = C₁ + 2C₂ = 3\nبالطرح: C₂ = 2 ⟹ C₁ = -1\n\nالحل: y = -eˣ + 2e²ˣ'
+      },
+      {
+        title: 'التكامل بالتجزيء',
+        level: 'صعب',
+        difficulty: 'hard',
+        text: 'أحسب: ∫x·eˣdx',
+        answer: 'نطبق التكامل بالتجزيء: ∫u·dv = uv - ∫v·du\nنختار: u = x ⟹ du = dx\n        dv = eˣdx ⟹ v = eˣ\n∫x·eˣdx = x·eˣ - ∫eˣdx\n= x·eˣ - eˣ + C\n= eˣ(x - 1) + C'
+      },
+      {
+        title: 'الاحتمالات',
+        level: 'متوسط',
+        difficulty: 'medium',
+        text: 'متغير عشوائي X له التوزيع: P(X=1)=0.3، P(X=2)=0.5، P(X=3)=0.2. أحسب E(X) و V(X)',
+        answer: 'E(X) = 1×0.3 + 2×0.5 + 3×0.2\n= 0.3 + 1.0 + 0.6 = 1.9\n\nE(X²) = 1²×0.3 + 2²×0.5 + 3²×0.2\n= 0.3 + 2.0 + 1.8 = 4.1\n\nV(X) = E(X²) - [E(X)]²\n= 4.1 - (1.9)² = 4.1 - 3.61 = 0.49\n\nσ(X) = √0.49 = 0.7'
+      }
+    ]
+  }
+};
+
+// ===== LOGIC =====
+let currentLevel = null;
+let currentTab = 'lessons';
+let selectedFile = null;
+
+function openAdminLogin() {
+  document.getElementById('adminPass').value = '';
+  document.getElementById('passError').style.display = 'none';
+  showScreen('adminLogin');
+  setTimeout(() => document.getElementById('adminPass').focus(), 300);
+}
+
+function checkAdmin() {
+  const pass = document.getElementById('adminPass').value;
+  if (pass === ADMIN_PASSWORD) {
+    showScreen('adminPanel');
+    refreshAdminPdfList();
+  } else {
+    document.getElementById('passError').style.display = 'block';
+    document.getElementById('adminPass').value = '';
+    document.getElementById('adminPass').focus();
+  }
+}
+
+function onFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) {
+    alert('حجم الملف يتجاوز 10MB');
+    return;
+  }
+  selectedFile = file;
+  const drop = document.getElementById('fileDrop');
+  drop.classList.add('has-file');
+  document.getElementById('fileDropName').textContent = '✅ ' + file.name;
+}
+
+function uploadPDF() {
+  const title = document.getElementById('pdfTitle').value.trim();
+  const level = document.getElementById('pdfLevel').value;
+  const type = document.getElementById('pdfType').value;
+  const msg = document.getElementById('uploadMsg');
+
+  if (!title) { showMsg(msg, '❗ أدخل عنوان الملف', 'error'); return; }
+  if (!selectedFile) { showMsg(msg, '❗ اختر ملف PDF أولاً', 'error'); return; }
+
+  const btn = document.querySelector('.upload-submit-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري الرفع...';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const entry = {
+      id: Date.now(),
+      title,
+      level,
+      type,
+      fileName: selectedFile.name,
+      data: e.target.result,
+      date: new Date().toLocaleDateString('ar-MA')
+    };
+    pdfStorage.push(entry);
+    savePDFs();
+
+    btn.disabled = false;
+    btn.textContent = '📤 رفع الملف';
+    showMsg(msg, '✅ تم رفع الملف بنجاح!', 'success');
+
+    // Reset form
+    document.getElementById('pdfTitle').value = '';
+    document.getElementById('pdfFile').value = '';
+    selectedFile = null;
+    document.getElementById('fileDrop').classList.remove('has-file');
+    document.getElementById('fileDropName').textContent = 'الحجم الأقصى: 10MB';
+
+    refreshAdminPdfList();
+  };
+  reader.readAsDataURL(selectedFile);
+}
+
+function showMsg(el, text, type) {
+  el.style.display = 'block';
+  el.style.color = type === 'success' ? '#34d399' : '#f87171';
+  el.textContent = text;
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+function refreshAdminPdfList() {
+  const container = document.getElementById('adminPdfList');
+  if (!pdfStorage.length) {
+    container.innerHTML = '<div class="empty-pdf"><div class="emoji">📭</div><p>لا توجد ملفات مرفوعة بعد</p></div>';
+    return;
+  }
+  const levelNames = { tronc: 'جذع مشترك', bac1: 'أولى باك', bac2: 'الثانية باك' };
+  const typeNames = { lesson: '📖 درس', exercise: '✏️ سلسلة' };
+  container.innerHTML = pdfStorage.map(p => `
+    <div class="admin-pdf-card">
+      <div class="admin-pdf-icon">📄</div>
+      <div class="admin-pdf-info">
+        <div class="admin-pdf-title">${p.title}</div>
+        <div class="admin-pdf-meta">${levelNames[p.level]} • ${typeNames[p.type]} • ${p.date}</div>
+      </div>
+      <button class="delete-btn" onclick="deletePDF(${p.id})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function deletePDF(id) {
+  if (!confirm('هل تريد حذف هذا الملف؟')) return;
+  pdfStorage = pdfStorage.filter(p => p.id !== id);
+  savePDFs();
+  refreshAdminPdfList();
+  // Refresh if on level page
+  if (currentLevel) renderPDFs(currentLevel);
+}
+
+function openLevel(level) {
+  currentLevel = level;
+  const d = data[level];
+  document.getElementById('levelTitle').textContent = d.title;
+  document.getElementById('levelSub').textContent = d.sub;
+  renderLessons(d.lessons);
+  renderExercises(d.exercises);
+  renderPDFs(level);
+
+  // Reset tabs
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===0));
+  document.getElementById('lessonsContent').style.display = 'block';
+  document.getElementById('exercisesContent').style.display = 'none';
+  document.getElementById('pdfsContent').style.display = 'none';
+
+  showScreen('levelPage');
+}
+
+function goHome() {
+  showScreen('home');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('lessonsContent').style.display = tab === 'lessons' ? 'block' : 'none';
+  document.getElementById('exercisesContent').style.display = tab === 'exercises' ? 'block' : 'none';
+  document.getElementById('pdfsContent').style.display = tab === 'pdfs' ? 'block' : 'none';
+}
+
+function renderLessons(lessons) {
+  const container = document.getElementById('lessonsContent');
+  container.innerHTML = `<div class="section-label" style="margin-bottom:14px">الدروس والمفاهيم</div><div class="chapter-list">` +
+    lessons.map((l, i) => `
+      <div class="chapter-card" onclick="toggleChapter(this)">
+        <div class="chapter-header">
+          <div class="chapter-num">${String(i+1).padStart(2,'٠')}</div>
+          <div class="chapter-info">
+            <div class="chapter-title">${l.title}</div>
+            <div class="chapter-meta">${l.meta}</div>
+          </div>
+          <div class="chapter-arrow">›</div>
+        </div>
+        <div class="chapter-body">
+          <div class="chapter-body-inner">
+            <div class="lesson-content">${l.content}</div>
+          </div>
+        </div>
+      </div>
+    `).join('') + `</div>`;
+}
+
+function renderExercises(exercises) {
+  const container = document.getElementById('exercisesContent');
+  container.innerHTML = `<div class="section-label" style="margin-bottom:14px">سلسلة التمارين</div>` +
+    exercises.map((e, i) => `
+      <div class="exercise-card">
+        <div class="ex-header">
+          <div class="ex-num">تمرين ${i+1}</div>
+          <div class="difficulty ${e.difficulty}">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="ex-level">${e.level}</div>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px">${e.title}</div>
+        <div class="ex-text">${e.text}</div>
+        <button class="show-answer-btn" onclick="toggleAnswer(this)">
+          عرض الحل التفصيلي ▾
+        </button>
+        <div class="answer-box">
+          <span class="ans-label">✅ الحل</span>
+          ${e.answer.replace(/\n/g, '<br>')}
+        </div>
+      </div>
+    `).join('');
+}
+
+function renderPDFs(level) {
+  const container = document.getElementById('pdfsContent');
+  const levelPDFs = pdfStorage.filter(p => p.level === level);
+  const lessons = levelPDFs.filter(p => p.type === 'lesson');
+  const exercises = levelPDFs.filter(p => p.type === 'exercise');
+
+  if (!levelPDFs.length) {
+    container.innerHTML = `
+      <div class="empty-pdf">
+        <div class="emoji">📂</div>
+        <p>لا توجد ملفات PDF لهذا المستوى بعد.<br>يمكن للأستاذ رفع الملفات من لوحة الأستاذ.</p>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  if (lessons.length) {
+    html += `<div class="pdf-section-title">📖 دروس PDF</div>`;
+    html += lessons.map(p => `
+      <div class="pdf-student-card" onclick="openPDF(${p.id})">
+        <div class="pdf-icon-wrap">📄</div>
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;">${p.title}</div>
+          <span class="pdf-type-badge pdf-type-lesson">درس</span>
+        </div>
+        <div class="pdf-open-btn">›</div>
+      </div>`).join('');
+  }
+  if (exercises.length) {
+    html += `<div class="pdf-section-title">✏️ سلاسل التمارين PDF</div>`;
+    html += exercises.map(p => `
+      <div class="pdf-student-card" onclick="openPDF(${p.id})">
+        <div class="pdf-icon-wrap">📝</div>
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;">${p.title}</div>
+          <span class="pdf-type-badge pdf-type-exercise">سلسلة تمارين</span>
+        </div>
+        <div class="pdf-open-btn">›</div>
+      </div>`).join('');
+  }
+
+  container.innerHTML = html;
+}
+
+function openPDF(id) {
+  const pdf = pdfStorage.find(p => p.id === id);
+  if (!pdf) return;
+  document.getElementById('pdfViewerTitle').textContent = pdf.title;
+  document.getElementById('pdfFrame').src = pdf.data;
+  document.getElementById('pdfDownloadLink').href = pdf.data;
+  document.getElementById('pdfDownloadLink').download = pdf.fileName;
+  document.getElementById('pdfViewerBack').onclick = () => showScreen('levelPage');
+  showScreen('pdfViewer');
+}
+
+function toggleChapter(card) {
+  card.classList.toggle('open');
+}
+
+function toggleAnswer(btn) {
+  const box = btn.nextElementSibling;
+  box.classList.toggle('visible');
+  btn.textContent = box.classList.contains('visible') ? 'إخفاء الحل ▴' : 'عرض الحل التفصيلي ▾';
+}
+</script>
